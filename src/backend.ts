@@ -2,11 +2,18 @@ import Bench, { type BenchmarkResult, type BenchmarkResults } from "@/backend/be
 import { generateCGASStatus } from "@/backend/cgas/status"
 import { type CryptoAes256GcmEncryptResult, crypto } from "@/backend/crypto"
 import CyBuffer, { type Bit, type Endianness, type StringEncoding } from "@/backend/cybuffer"
+import { pathExists } from "@/backend/files"
 import { convertNodeHeadersToWebHeaders } from "@/backend/headers"
 import { getHostname } from "@/backend/host"
+import JsonStore, { type JsonStoreOptions, readJsonFile, writeJsonAtomic } from "@/backend/json"
 import serverLogger from "@/backend/logger"
-import NextApiWrapper, { type NextApiMethodInput } from "@/backend/next/nextApiWrapper"
-import NextAuthApiWrapper, { type NextAuthApiMethodInput } from "@/backend/next/nextAuthApiWrapper"
+import {
+    createFixedWindowLimiter,
+    type FixedWindowLimiter,
+    type FixedWindowLimiterOptions,
+    type FixedWindowLimiterResult,
+} from "@/backend/rateLimit"
+import { extractBearerToken, safeCompare } from "@/backend/tokens"
 
 export type {
     // Bench
@@ -17,9 +24,12 @@ export type {
     // Crypto
     CryptoAes256GcmEncryptResult,
     Endianness,
-    // Next.js API Wrapper
-    NextApiMethodInput,
-    NextAuthApiMethodInput,
+    // Rate limiting
+    FixedWindowLimiter,
+    FixedWindowLimiterOptions,
+    FixedWindowLimiterResult,
+    // JSON
+    JsonStoreOptions,
     StringEncoding,
 }
 export {
@@ -29,15 +39,23 @@ export {
     CyBuffer,
     // Headers
     convertNodeHeadersToWebHeaders,
+    // Rate limiting
+    createFixedWindowLimiter,
     // Crypto
     crypto,
+    // Tokens
+    extractBearerToken,
     // CGAS
     generateCGASStatus,
     // Host
     getHostname,
-    // Next.js API Wrapper
-    NextApiWrapper,
-    NextAuthApiWrapper,
+    // JSON
+    JsonStore,
+    // Files
+    pathExists,
+    readJsonFile,
+    safeCompare,
     // Logger
     serverLogger,
+    writeJsonAtomic,
 }

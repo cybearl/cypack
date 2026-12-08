@@ -1,6 +1,7 @@
 import { describe, test } from "vitest"
 import {
     formatBytes,
+    formatDate,
     formatHRTime,
     formatPercentage,
     formatTime,
@@ -210,6 +211,63 @@ describe("formats", () => {
         })
     })
 
+    describe("formatDate", () => {
+        const date = new Date(Date.UTC(2026, 3, 25, 15, 45, 0))
+
+        test("It should keep the runtime's locale and the numeric datetime format by default", ({ expect }) => {
+            const expected = date.toLocaleString(undefined, {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: true,
+            })
+
+            expect(formatDate(date)).toBe(expected)
+        })
+
+        test("It should format with the given locale and time zone", ({ expect }) => {
+            expect(formatDate(date, { locale: "en-US", timeZone: "UTC" })).toBe("04/25/2026, 03:45:00 PM")
+        })
+
+        test("It should merge the given options over the default format", ({ expect }) => {
+            const options = {
+                locale: "en-US",
+                timeZone: "UTC",
+                hour12: false,
+            }
+
+            expect(formatDate(date, options)).toBe("04/25/2026, 15:45:00")
+        })
+
+        test("It should replace the default format when a date style is given", ({ expect }) => {
+            const options = {
+                locale: "fr-FR",
+                dateStyle: "medium",
+                timeZone: "UTC",
+            } as const
+
+            expect(formatDate(date, options)).toBe("25 avr. 2026")
+        })
+
+        test("It should accept an ISO string or a timestamp", ({ expect }) => {
+            const options = { locale: "en-US", timeZone: "UTC" }
+
+            expect(formatDate("2026-04-25T15:45:00.000Z", options)).toBe("04/25/2026, 03:45:00 PM")
+            expect(formatDate(date.getTime(), options)).toBe("04/25/2026, 03:45:00 PM")
+        })
+
+        test("It should return an empty string for an invalid or missing date", ({ expect }) => {
+            expect(formatDate(new Date("not a date"))).toBe("")
+            expect(formatDate("not a date")).toBe("")
+            expect(formatDate(Number.NaN)).toBe("")
+            expect(formatDate(null)).toBe("")
+            expect(formatDate(undefined)).toBe("")
+        })
+    })
+
     describe("formatBytes", () => {
         test("It should return '0 Bytes' if the value is zero", ({ expect }) => {
             expect(formatBytes(0)).toBe("0 Bytes")
@@ -229,6 +287,24 @@ describe("formats", () => {
 
         test("It should format exactly 1 GB", ({ expect }) => {
             expect(formatBytes(1024 * 1024 * 1024)).toBe("1 GB")
+        })
+
+        test("It should format values below one byte in bytes", ({ expect }) => {
+            expect(formatBytes(0.5)).toBe("0.5 Bytes")
+        })
+
+        test("It should keep the sign of negative values", ({ expect }) => {
+            expect(formatBytes(-1)).toBe("-1 Bytes")
+            expect(formatBytes(-2048)).toBe("-2 KB")
+        })
+
+        test("It should cap the unit at YB for values past the last unit", ({ expect }) => {
+            expect(formatBytes(1024 ** 9)).toBe("1024 YB")
+        })
+
+        test("It should not produce an undefined unit for non-finite values", ({ expect }) => {
+            expect(formatBytes(Number.NaN)).toBe("NaN Bytes")
+            expect(formatBytes(Number.POSITIVE_INFINITY)).toBe("Infinity Bytes")
         })
 
         test("It should respect the specified number of decimal places", ({ expect }) => {

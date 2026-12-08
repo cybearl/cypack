@@ -76,6 +76,64 @@ export type NextLoggerInstance = {
 }
 
 /**
+ * Stringifies a value for a log, with its errors serialized when possible.
+ * @param value The value to stringify.
+ * @returns The stringified value.
+ */
+function stringifyForLog(value: unknown): string {
+    try {
+        return stringify(value, 2, { serializeErrors: true })
+    } catch {
+        // Errors whose causes loop back on each other form a circular structure once serialized
+        return stringify(value, 2)
+    }
+}
+
+/**
+ * Formats an error as readable text for a log: its stack trace, its own enumerable properties
+ * (such as Node's `code`), then its chain of causes.
+ * @param error The error to format.
+ * @param seen The errors already formatted, to stop on circular causes (optional).
+ * @returns The formatted error.
+ */
+function formatErrorForLog(error: Error, seen: Set<Error> = new Set()): string {
+    seen.add(error)
+
+    // V8 stack traces start with "Name: message", other engines only list the frames
+    const header = String(error)
+    let text = error.stack?.includes(header) ? error.stack : [header, error.stack].filter(Boolean).join("\n")
+
+    // These are already printed above, but turn enumerable once assigned (e.g. "this.name = ..." in a subclass)
+    const { name: _name, message: _message, stack: _stack, cause: _cause, ...properties } = { ...error }
+    if (Object.keys(properties).length > 0) text += `\n${stringifyForLog(properties)}`
+
+    if (error.cause !== undefined) {
+        let causeText: string
+
+        if (error.cause instanceof Error) {
+            causeText = seen.has(error.cause) ? "[Circular]" : formatErrorForLog(error.cause, seen)
+        } else {
+            causeText = stringifyForLog(error.cause)
+        }
+
+        text += `\nCaused by: ${causeText}`
+    }
+
+    return text
+}
+
+/**
+ * Formats the data attached to a log, an error as its readable stack trace,
+ * anything else as indented JSON (with any nested error serialized too).
+ * @param data The data to format.
+ * @returns The formatted data.
+ */
+function formatLogData(data: unknown): string {
+    if (data instanceof Error) return formatErrorForLog(data)
+    return stringifyForLog(data)
+}
+
+/**
  * Creates an isomorphic Next.js-compatible logger that works in both browser and Node.js environments.
  * ANSI indicators are automatically hidden in browser environments.
  * @param defaultPrefix An optional prefix prepended to all messages as `[prefix]`.
@@ -105,7 +163,7 @@ export function createNextLogger(defaultPrefix?: string, prefixColumnWidth = 10)
         if (options?.data === undefined) {
             fn(formattedLog)
         } else {
-            const dataString = stringify(options.data, 2)
+            const dataString = formatLogData(options.data)
                 .split("\n")
                 .map(line => (isClient ? line : `   ${line}`))
                 .join("\n")

@@ -104,6 +104,77 @@ describe("nextLogger", () => {
             expect((logSpy.mock.calls[0] as [string])[0]).toBe(`${NEXT_LOG_INDICATORS.info}payload:`)
         })
 
+        test("It should print an error's stack trace instead of an empty object", ({ expect }) => {
+            const logger = createNextLogger()
+            logger.error("failed", { data: new Error("boom") })
+
+            const [, second] = errorSpy.mock.calls[0] as [string, string]
+            expect(second).not.toContain("{}")
+            expect(second).toContain("Error: boom")
+            expect(second).toMatch(/\n\s+at /)
+        })
+
+        test("It should print an error's own properties and its chain of causes", ({ expect }) => {
+            const root = new Error("connection refused")
+            const error = Object.assign(new Error("query failed", { cause: root }), { code: "E_QUERY" })
+
+            const logger = createNextLogger()
+            logger.error("failed", { data: error })
+
+            const [, second] = errorSpy.mock.calls[0] as [string, string]
+            expect(second).toContain("Error: query failed")
+            expect(second).toContain('"code": "E_QUERY"')
+            expect(second).toContain("Caused by: Error: connection refused")
+        })
+
+        test("It should stop on a circular chain of causes", ({ expect }) => {
+            const first = new Error("first")
+            const second = new Error("second", { cause: first })
+            first.cause = second
+
+            const logger = createNextLogger()
+            logger.error("failed", { data: first })
+
+            expect((errorSpy.mock.calls[0] as [string, string])[1]).toContain("[Circular]")
+        })
+
+        test("It should not throw on a circular chain of causes nested inside the data", ({ expect }) => {
+            const first = new Error("first")
+            first.cause = new Error("second", { cause: first })
+
+            const logger = createNextLogger()
+            expect(() => logger.error("failed", { data: { error: first } })).not.toThrow()
+        })
+
+        test("It should not repeat a name assigned by an error subclass as an extra property", ({ expect }) => {
+            class QueryError extends Error {
+                /**
+                 * Creates the error, naming it after its class.
+                 * @param message The error message.
+                 */
+                constructor(message: string) {
+                    super(message)
+                    this.name = "QueryError"
+                }
+            }
+
+            const logger = createNextLogger()
+            logger.error("failed", { data: new QueryError("timeout") })
+
+            const [, second] = errorSpy.mock.calls[0] as [string, string]
+            expect(second).toContain("QueryError: timeout")
+            expect(second).not.toContain('"name"')
+        })
+
+        test("It should serialize errors nested inside the data", ({ expect }) => {
+            const logger = createNextLogger()
+            logger.error("failed", { data: { id: 7, error: new TypeError("bad input") } })
+
+            const [, second] = errorSpy.mock.calls[0] as [string, string]
+            expect(second).toContain('"name": "TypeError"')
+            expect(second).toContain('"message": "bad input"')
+        })
+
         test("It should omit ANSI indicators and skip prefix padding in browser environments", ({ expect }) => {
             ;(globalThis as { window?: unknown }).window = {}
 

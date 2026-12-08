@@ -1,7 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next"
 import { describe, test } from "vitest"
-import NextApiWrapper from "@/backend/next/nextApiWrapper"
-import NextAuthApiWrapper from "@/backend/next/nextAuthApiWrapper"
+import NextApiWrapper from "@/next/nextApiWrapper"
 
 /**
  * A minimal `NextApiResponse` mock, recording what the wrapper sends.
@@ -132,48 +131,5 @@ describe("NextApiWrapper", () => {
         await wrapper.run()
         expect(res.statusCode).toBe(200)
         expect(res.body).toEqual({ success: true, data: { value: 1 } })
-    })
-})
-
-describe("NextAuthApiWrapper", () => {
-    test("It should answer 405 with an Allow header when a known method has no handler", async ({ expect }) => {
-        const res = createResponse()
-        const wrapper = new NextAuthApiWrapper(createRequest("PUT"), res, {
-            read: ({ wrapper }) => wrapper.successResponse(200),
-        })
-
-        await wrapper.run()
-        expect(res.isEnded).toBe(true)
-        expect(res.statusCode).toBe(405)
-        expect(res.headers.Allow).toBe("GET")
-    })
-
-    test("It should send no body with a 204 response", async ({ expect }) => {
-        const res = createResponse()
-        const wrapper = new NextAuthApiWrapper(createRequest("DELETE"), res, {
-            remove: ({ wrapper }) => wrapper.successResponse(204),
-        })
-
-        await wrapper.run()
-        expect(res.statusCode).toBe(204)
-        expect(res.body).toBeUndefined()
-    })
-
-    test("It should check authentication before routing", async ({ expect }) => {
-        const res = createResponse()
-        const wrapper = new NextAuthApiWrapper(
-            createRequest("GET"),
-            res,
-            {
-                read: ({ wrapper }) => wrapper.successResponse(200),
-            },
-            {
-                authFunction: async () => null,
-                requireAuth: true,
-            },
-        )
-
-        await wrapper.run()
-        expect(res.statusCode).toBe(401)
     })
 })

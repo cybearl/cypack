@@ -317,20 +317,46 @@ export function formatRelativeTime(date: Date): string {
 }
 
 /**
- * Formats a date into a locale-aware datetime string using the runtime's default locale.
- * @param date The date to format.
- * @returns The formatted date string (e.g., "04/25/2026, 03:45:00 PM").
+ * The options of `formatDate`: a locale plus any `Intl.DateTimeFormat` option (e.g. `dateStyle` or `timeZone`).
  */
-export function formatDate(date: Date): string {
-    return date.toLocaleString(undefined, {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true,
-    })
+export type FormatDateOptions = Intl.DateTimeFormatOptions & {
+    /**
+     * The BCP 47 locale(s) to format with (optional, defaults to the runtime's locale).
+     */
+    locale?: string | string[]
+}
+
+/**
+ * The default format of `formatDate`, a numeric datetime with seconds on a 12-hour clock.
+ */
+const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+}
+
+/**
+ * Formats a date into a locale-aware datetime string, the runtime's locale and a numeric datetime by default.
+ * Other options are merged over the default format, unless `dateStyle` or `timeStyle` is set, which replaces it.
+ * @param date The date, or a timestamp or date string `new Date()` can read.
+ * @param options The locale and `Intl.DateTimeFormat` options (optional).
+ * @returns The formatted date (e.g. "04/25/2026, 03:45:00 PM"), an empty string when the date is invalid or missing.
+ */
+export function formatDate(date: Date | string | number | null | undefined, options?: FormatDateOptions): string {
+    if (date === null || date === undefined) return ""
+
+    const time = date instanceof Date ? date.getTime() : new Date(date).getTime()
+    if (Number.isNaN(time)) return ""
+
+    // Intl rejects a style mixed with individual fields, the extra "locale" key being ignored
+    const hasStyle = options?.dateStyle !== undefined || options?.timeStyle !== undefined
+    const format = hasStyle ? options : { ...DEFAULT_DATE_FORMAT, ...options }
+
+    return new Intl.DateTimeFormat(options?.locale, format).format(time)
 }
 
 /**
@@ -392,10 +418,15 @@ export function bigintToMetricFormatted(value: bigint): string {
  * @returns The formatted string.
  */
 export function formatBytes(bytes: number, decimalPlaces = 2): string {
-    if (bytes === 0) return "0 Bytes"
-
     const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
 
-    const i = Math.floor(Math.log(bytes) / Math.log(1024))
-    return `${parseFloat((bytes / 1024 ** i).toFixed(decimalPlaces < 0 ? 0 : decimalPlaces))} ${sizes[i]}`
+    if (!Number.isFinite(bytes)) return `${bytes} ${sizes[0]}`
+
+    const sign = bytes < 0 ? "-" : ""
+    const absoluteBytes = Math.abs(bytes)
+
+    // Below one byte the logarithm turns negative, and past "YB" it runs out of units
+    const i = absoluteBytes < 1 ? 0 : Math.min(Math.floor(Math.log(absoluteBytes) / Math.log(1024)), sizes.length - 1)
+
+    return `${sign}${parseFloat((absoluteBytes / 1024 ** i).toFixed(decimalPlaces < 0 ? 0 : decimalPlaces))} ${sizes[i]}`
 }

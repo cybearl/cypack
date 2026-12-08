@@ -40,10 +40,55 @@
             "node": "./backend.js",
             "default": "./backend.js"
         },
+        "./drizzle": {
+            "types": "./drizzle.d.ts",
+            "node": "./drizzle.js",
+            "default": "./drizzle.js"
+        },
+        "./electron": {
+            "types": "./electron.d.ts",
+            "node": "./electron.js",
+            "default": "./electron.js"
+        },
+        "./electron/preload": {
+            "types": "./electronPreload.d.ts",
+            "node": "./electronPreload.js",
+            "default": "./electronPreload.js"
+        },
         "./frontend": {
             "types": "./frontend.d.ts",
             "import": "./frontend.js",
             "default": "./frontend.js"
+        },
+        "./mail": {
+            "types": "./mail.d.ts",
+            "node": "./mail.js",
+            "default": "./mail.js"
+        },
+        "./next": {
+            "types": "./next.d.ts",
+            "node": "./next.js",
+            "default": "./next.js"
+        },
+        "./next/client": {
+            "types": "./nextClient.d.ts",
+            "import": "./nextClient.js",
+            "default": "./nextClient.js"
+        },
+        "./react": {
+            "types": "./react.d.ts",
+            "import": "./react.js",
+            "default": "./react.js"
+        },
+        "./swr": {
+            "types": "./swr.d.ts",
+            "import": "./swr.js",
+            "default": "./swr.js"
+        },
+        "./trpc": {
+            "types": "./trpc.d.ts",
+            "node": "./trpc.js",
+            "default": "./trpc.js"
         },
         ".": {
             "types": "./index.d.ts",
@@ -77,19 +122,51 @@
         "tailwind-merge": "^3.7.0"
     },
     "peerDependencies": {
+        "@trpc/server": "^11.16.0",
+        "drizzle-kit": ">=0.31.0",
+        "drizzle-orm": ">=0.45.0",
+        "electron": ">=42.0.0",
         "next": "^15.5.15 || ^16.0.0",
+        "nodemailer": ">=8.0.0",
+        "pg": "^8.20.0",
         "react": "^19.1.1",
         "react-dom": "^19.2.5",
+        "superjson": "^2.2.0",
+        "swr": "^2.4.0",
         "typescript": ">=5.8.3"
     },
     "peerDependenciesMeta": {
+        "@trpc/server": {
+            "optional": true
+        },
+        "drizzle-kit": {
+            "optional": true
+        },
+        "drizzle-orm": {
+            "optional": true
+        },
+        "electron": {
+            "optional": true
+        },
         "next": {
+            "optional": true
+        },
+        "nodemailer": {
+            "optional": true
+        },
+        "pg": {
             "optional": true
         },
         "react": {
             "optional": true
         },
         "react-dom": {
+            "optional": true
+        },
+        "superjson": {
+            "optional": true
+        },
+        "swr": {
             "optional": true
         },
         "typescript": {
@@ -99,23 +176,35 @@
     "devDependencies": {
         "@alien_intelligence/eslint-plugin-nitpicker": "^0.11.0",
         "@biomejs/biome": "^2.5.14",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/react": "^16.3.3",
+        "@trpc/server": "^11.36.7",
         "@types/copyfiles": "^2.4.4",
         "@types/dateformat": "^5.0.3",
         "@types/minimist": "^1.2.5",
         "@types/node": "^24.13.6",
+        "@types/nodemailer": "^8.0.2",
+        "@types/pg": "^8.23.1",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@typescript-eslint/parser": "^8.70.1",
         "copyfiles": "^2.4.1",
         "cz-conventional-changelog": "^3.3.0",
+        "drizzle-kit": "^0.31.11",
+        "drizzle-orm": "^0.45.4",
+        "electron": "^42.11.18",
         "eslint": "^10.11.0",
+        "happy-dom": "^21.0.4",
         "knip": "^6.38.0",
         "minimist": "^1.2.8",
         "next": "16.3.6",
-        "next-auth": "^4.24.15",
+        "nodemailer": "^9.1.1",
+        "pg": "^8.23.1",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "semantic-release": "^25.0.9",
+        "superjson": "^2.2.7",
+        "swr": "^2.5.1",
         "tsup": "^8.5.1",
         "tsx": "^4.23.15",
         "typescript": "^5.9.3",

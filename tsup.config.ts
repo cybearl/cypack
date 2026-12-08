@@ -26,13 +26,58 @@ const commonConfig: Options = {
     clean: false,
 }
 
-export default defineConfig([
-    // Backend-specific config
-    {
+/**
+ * Builds the config of an entry that only runs on Node.js (or in Electron), its peer dependencies stay external.
+ * @param entry The path of the entry file.
+ * @returns The entry's config.
+ */
+function nodeEntryConfig(entry: string): Options {
+    return {
         ...commonConfig,
-        entry: ["src/backend.ts"],
+        entry: [entry],
         platform: "node",
         target: "node20",
+    }
+}
+
+export default defineConfig([
+    // Node.js-only configs (backend, optional integrations)
+    nodeEntryConfig("src/backend.ts"),
+    nodeEntryConfig("src/drizzle.ts"),
+    nodeEntryConfig("src/electron.ts"),
+    nodeEntryConfig("src/electronPreload.ts"),
+    nodeEntryConfig("src/mail.ts"),
+    nodeEntryConfig("src/next.ts"),
+    nodeEntryConfig("src/trpc.ts"),
+
+    // React configs, client code marked as such for the App Router
+    {
+        ...commonConfig,
+        entry: ["src/nextClient.ts"],
+        platform: "browser",
+        target: "esnext",
+        banner: { js: '"use client"' },
+
+        // Rollup's tree shaking strips module-level directives such as "use client", esbuild's keeps them
+        treeshake: false,
+    },
+    {
+        ...commonConfig,
+        entry: ["src/react.ts"],
+        platform: "browser",
+        target: "esnext",
+        banner: { js: '"use client"' },
+
+        // Rollup's tree shaking strips module-level directives such as "use client", esbuild's keeps them
+        treeshake: false,
+    },
+
+    // SWR config, used both while rendering on the server and in the browser
+    {
+        ...commonConfig,
+        entry: ["src/swr.ts"],
+        platform: "neutral",
+        target: "esnext",
     },
 
     // Frontend-specific config
