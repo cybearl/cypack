@@ -1,4 +1,5 @@
 import { Bench, type Bit, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer static benchmarks.
@@ -30,7 +31,7 @@ export default function executeStaticBenchmark(benchmarkInputSize: number, bench
     for (let i = 0; i < benchmarkInputSize / 4; i++) randomUint32Array[i] = Math.floor(Math.random() * 0xffffffff)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => CyBuffer.alloc(1), "alloc")
     bench.benchmark(() => CyBuffer.fromHexString("aa"), "fromHexString")

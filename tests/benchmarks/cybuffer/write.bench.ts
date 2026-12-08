@@ -1,4 +1,5 @@
 import { Bench, type Bit, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer write benchmarks.
@@ -39,7 +40,7 @@ export default function executeWriteBenchmark(benchmarkInputSize: number, benchm
     const buffer = CyBuffer.alloc(benchmarkInputSize)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => buffer.writeBit(1), "writeBit")
     bench.benchmark(() => buffer.writeUint8(0xff), "writeUint8")

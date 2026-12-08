@@ -14,7 +14,7 @@ type MockRouter = {
 
 const mocks = vi.hoisted(() => ({ router: null as unknown as MockRouter }))
 
-vi.mock("next/router", () => ({ useRouter: () => mocks.router }))
+vi.mock("next/router.js", () => ({ useRouter: () => mocks.router }))
 
 /**
  * Sets the number of entries in the session history.

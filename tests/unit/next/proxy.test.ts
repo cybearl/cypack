@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server.js"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { fullyPermissiveCspHeader } from "@/main/middleware"
 import type { CGASStatusString } from "@/main/types/cgas"

@@ -23,6 +23,7 @@ Categories and utilities
 The package is divided into these modules:
 - `@cybearl/cypack`: Universal utilities usable in both browser and Node.js.
 - `@cybearl/cypack/backend`: Node.js-only utilities (server, API routes, etc.).
+- `@cybearl/cypack/logger`: The pino-based server logger (Node.js only).
 - `@cybearl/cypack/frontend`: Browser-side utilities (React, Next.js client components, etc.).
 
 And these integrations, each requiring its library to be installed:
@@ -39,7 +40,7 @@ And these integrations, each requiring its library to be installed:
 Backend utilities
 -----------------
 #### Benchmark utilities
-- `Bench`: A class that provides a simple way to benchmark functions.
+- `Bench`: A class that provides a simple way to benchmark functions, printing its results through `nextLogger` or any logger passed to it (e.g. `new Bench(256, serverLogger)`).
 
 #### Crypto
 Note that these are stored inside a `crypto` object exported from the package.
@@ -95,19 +96,6 @@ Contains utilities to convert between Node.js and Web API header formats.
 #### Token utilities
 - `safeCompare`: Compares a received secret with the expected one in constant time (both hashed first, so the length doesn't leak), `false` for an empty expected secret or a received value that isn't a string.
 - `extractBearerToken`: Extracts the token of an `Authorization: Bearer <token>` header.
-
-#### Logger
-A configurable, pino-based structured logger for Node.js server environments.
-- `serverLogger`: The default logger instance. Supports levels `fatal`, `error`, `warn`, `info`, `debug`, `trace` and exposes chainable setters:
-  - `setLevel`: Set the minimum log level.
-  - `setShowLevel`: Toggle level display.
-  - `setShowTimestamp`: Toggle timestamp display.
-  - `setForeignObjectStartAtNewLine`: Start any attached foreign object on a new line.
-  - `setForeignObjectPadding`: Set padding for foreign object alignment (also accepts `"after-timestamp"` and `"after-level"`).
-  - `setForeignObjectIndent`: Set indentation for foreign objects.
-  - `setAlignForeignObject`: Align all foreign objects to the same column.
-  - `setParameters` / `resetParameters`: Set or reset all parameters at once.
-
 
 Frontend utilities
 ------------------
@@ -286,6 +274,19 @@ The color helpers read `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` and `rgb
 - `fetchWithTimeout(url, { timeoutMs, ...init })`: Calls `fetch` with a timeout (combined with `init.signal`), throwing an `HttpResponseError` on a non-2xx status.
 - `HttpResponseError`: The error of a non-2xx response, with its `method`, `url`, `status`, `statusText` and `body` (as text), its message leaving out the URL's query string.
 
+Logger utilities (`@cybearl/cypack/logger`)
+--------------------------------------------
+A configurable, pino-based structured logger for Node.js server environments.
+- `serverLogger`: The default logger instance. Supports levels `fatal`, `error`, `warn`, `info`, `debug`, `trace` and exposes chainable setters:
+  - `setLevel`: Set the minimum log level.
+  - `setShowLevel`: Toggle level display.
+  - `setShowTimestamp`: Toggle timestamp display.
+  - `setForeignObjectStartAtNewLine`: Start any attached foreign object on a new line.
+  - `setForeignObjectPadding`: Set padding for foreign object alignment (also accepts `"after-timestamp"` and `"after-level"`).
+  - `setForeignObjectIndent`: Set indentation for foreign objects.
+  - `setAlignForeignObject`: Align all foreign objects to the same column.
+  - `setParameters` / `resetParameters`: Set or reset all parameters at once.
+
 Next.js utilities (`@cybearl/cypack/next`)
 -------------------------------------------
 #### API wrapper
@@ -313,11 +314,12 @@ Next.js utilities (`@cybearl/cypack/next`)
   ```typescript
   export const proxy = createSecurityProxy({ appStatus: PUBLIC_ENV.appStatus, csp: { appUrls: PUBLIC_ENV.appUrl } })
 
-  // Next.js reads "config" statically, so it stays in the proxy file
+  // Next.js reads "config" statically, so it stays in the proxy file, the dots are escaped and the folders end
+  // with a slash so that pages such as "/icons" or "/apidocs" still go through the proxy
   export const config = {
       matcher: [
           {
-              source: "/((?!api|_next/static|_next/image|favicon.*|robots.txt|sitemap.xml|site.webmanifest|icon.*|apple-touch-icon.*|og-image.*|assets).*)",
+              source: "/((?!api/|_next/static/|_next/image|favicon[.-]|robots\\.txt|sitemap\\.xml|site\\.webmanifest|icon[.-]|apple-touch-icon[.-]|maskable-icon[.-]|og-image[.-]|assets/).*)",
               missing: [
                   { type: "header", key: "next-router-prefetch" },
                   { type: "header", key: "purpose", value: "prefetch" },
@@ -413,6 +415,7 @@ Related types
 -------------
 **Backend**
 - `Bit`: A single bit value used by `CyBuffer`.
+- `BenchLogger`: The `{ debug, info, warn, error }` logger `Bench` prints its results with.
 - `BenchmarkResult`: The result of a single benchmark run.
 - `BenchmarkResults`: A map of benchmark results keyed by function name.
 - `CryptoAes256GcmEncryptResult`: The result of an AES-256-GCM encryption call.
@@ -479,6 +482,11 @@ Related types
 - `RequestResult<T>`: A discriminated union of `SuccessfulRequest<T>` and `FailedRequest`.
 - `StringifyOptions`: The options of `stringify` (`serializeErrors`).
 - `SuccessfulRequest<T>`: A successful request response containing typed data.
+
+Migrating from 2.x
+------------------
+- `serverLogger` moved from `@cybearl/cypack/backend` to `@cybearl/cypack/logger`, so that `backend` no longer loads pino and pino-pretty.
+- `Bench` prints its results through `nextLogger` by default, pass `serverLogger` as its second argument to keep the previous output.
 
 Migrating from 1.x
 ------------------

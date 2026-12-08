@@ -9,7 +9,7 @@ import executeReadBenchmark from "tests/benchmarks/cybuffer/read.bench"
 import executeStaticBenchmark from "tests/benchmarks/cybuffer/static.bench"
 import executeUtilityBenchmark from "tests/benchmarks/cybuffer/utility.bench"
 import executeWriteBenchmark from "tests/benchmarks/cybuffer/write.bench"
-import logger from "@/backend/logger"
+import logger from "@/logger/serverLogger"
 
 // Disable the logger output for the benchmarks
 logger.setShowLevel(false)

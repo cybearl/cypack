@@ -1,4 +1,5 @@
 import { Bench, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer randomness benchmarks.
@@ -11,7 +12,7 @@ export default function executeRandomnessBenchmark(benchmarkInputSize: number, b
     const bufferX8 = CyBuffer.alloc(benchmarkInputSize * 8)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => buffer.randomFill(), `randomFill(${benchmarkInputSize})`)
     bench.benchmark(() => bufferX8.randomFill(), `randomFill(${benchmarkInputSize * 8})`)

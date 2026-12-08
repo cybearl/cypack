@@ -1,5 +1,5 @@
-import type { NextRequest } from "next/server"
-import { NextResponse } from "next/server"
+import type { NextRequest } from "next/server.js"
+import { NextResponse } from "next/server.js"
 import { fullyPermissiveCspHeader } from "@/main/middleware"
 import { NONCE_HEADER_NAME } from "@/main/nonce"
 import type { CGASStatusString } from "@/main/types/cgas"

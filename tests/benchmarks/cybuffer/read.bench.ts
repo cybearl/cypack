@@ -1,4 +1,5 @@
 import { Bench, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer read benchmarks.
@@ -10,7 +11,7 @@ export default function executeReadBenchmark(benchmarkInputSize: number, benchma
     const buffer = CyBuffer.alloc(benchmarkInputSize)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => buffer.readBit(0), "readBit")
     bench.benchmark(() => buffer.readUint8(0), "readUint8")
