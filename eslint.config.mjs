@@ -22,4 +22,15 @@ export default [
             ...nitpicker.configs.breathing.rules,
         },
     },
+    {
+        files: [
+            "src/next/**/*.ts",
+            "src/nextClient.ts",
+            "src/react/**/*.ts",
+            "src/react.ts",
+            "tests/unit/next/**/*.ts",
+            "tests/unit/react/**/*.ts",
+        ],
+        ...nitpicker.configs.react,
+    },
 ]

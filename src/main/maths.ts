@@ -18,8 +18,31 @@ export function mapRange(
 ): number {
     const mappedValue = ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin
 
-    if (clamp) return Math.min(Math.max(mappedValue, outMin), outMax)
+    // The output range can be inverted (e.g. 100 to 0), its bounds are not always in order
+    if (clamp) return Math.min(Math.max(mappedValue, Math.min(outMin, outMax)), Math.max(outMin, outMax))
     return mappedValue
+}
+
+/**
+ * Rounds a number to a number of decimal places, without trailing zeros (e.g. `1.50` gives `1.5`),
+ * following `toFixed` (so `roundTo(1.005, 2)` gives `1`, as `1.005` is stored as `1.00499...`).
+ * @param value The number to round.
+ * @param decimalPlaces The number of decimal places, between 0 and 100 (optional, defaults to 0).
+ * @returns The rounded number.
+ */
+export function roundTo(value: number, decimalPlaces = 0): number {
+    return Number(value.toFixed(Math.min(Math.max(Math.trunc(decimalPlaces) || 0, 0), 100)))
+}
+
+/**
+ * Keeps a number between two bounds, the lower one winning when they cross (`min` above `max`).
+ * @param value The number to clamp.
+ * @param min The lower bound.
+ * @param max The upper bound.
+ * @returns The number, kept between the bounds.
+ */
+export function clamp(value: number, min: number, max: number): number {
+    return Math.max(min, Math.min(value, max))
 }
 
 /**

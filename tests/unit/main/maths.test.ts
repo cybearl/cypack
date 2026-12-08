@@ -1,10 +1,59 @@
 import { describe, test } from "vitest"
-import { mapRange, safeAverage, safePercentage } from "@/main/maths"
+import { clamp, mapRange, roundTo, safeAverage, safePercentage } from "@/main/maths"
 
 describe("maths", () => {
+    describe("roundTo", () => {
+        test("It should round to the given number of decimal places without trailing zeros", ({ expect }) => {
+            expect(roundTo(1.23456, 2)).toBe(1.23)
+            expect(roundTo(1.5, 2)).toBe(1.5)
+            expect(roundTo(2.5)).toBe(3)
+        })
+
+        test("It should follow toFixed for values stored just below the halfway point", ({ expect }) => {
+            expect(roundTo(1.005, 2)).toBe(1)
+        })
+
+        test("It should keep the decimal places between 0 and 100 instead of throwing", ({ expect }) => {
+            expect(roundTo(1.25, -1)).toBe(1)
+            expect(() => roundTo(1.25, 500)).not.toThrow()
+            expect(roundTo(1.25, Number.NaN)).toBe(1)
+        })
+    })
+
+    describe("clamp", () => {
+        test("It should return a value already between the bounds", ({ expect }) => {
+            expect(clamp(5, 0, 10)).toBe(5)
+        })
+
+        test("It should return the bounds themselves", ({ expect }) => {
+            expect(clamp(0, 0, 10)).toBe(0)
+            expect(clamp(10, 0, 10)).toBe(10)
+        })
+
+        test("It should raise a value below the lower bound", ({ expect }) => {
+            expect(clamp(-5, 0, 10)).toBe(0)
+        })
+
+        test("It should lower a value above the upper bound", ({ expect }) => {
+            expect(clamp(15, 0, 10)).toBe(10)
+        })
+
+        test("It should let the lower bound win when the bounds cross", ({ expect }) => {
+            expect(clamp(5, 10, 0)).toBe(10)
+            expect(clamp(-5, 10, 0)).toBe(10)
+            expect(clamp(15, 10, 0)).toBe(10)
+        })
+    })
+
     describe("mapRange", () => {
         test("It should map a value from one range to another", ({ expect }) => {
             expect(mapRange(5, 0, 10, 0, 100)).toBe(50)
+        })
+
+        test("It should map and clamp onto an inverted output range", ({ expect }) => {
+            expect(mapRange(5, 0, 10, 100, 0)).toBe(50)
+            expect(mapRange(15, 0, 10, 100, 0)).toBe(0)
+            expect(mapRange(-5, 0, 10, 100, 0)).toBe(100)
         })
 
         test("It should map the minimum input value to the minimum output value", ({ expect }) => {
