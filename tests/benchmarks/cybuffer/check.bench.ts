@@ -1,4 +1,5 @@
 import { Bench, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer check benchmarks.
@@ -20,7 +21,7 @@ export default function executeCheckBenchmark(benchmarkInputSize: number, benchm
     const secondUnequalCyBuffer = CyBuffer.fromHexString(randomHex.split("").reverse().join(""))
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => firstEqualCyBuffer.equals(secondEqualCyBuffer), "equals(true)")
     bench.benchmark(() => firstUnequalCyBuffer.equals(secondUnequalCyBuffer), "equals(false)")

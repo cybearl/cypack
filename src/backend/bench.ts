@@ -1,5 +1,5 @@
-import logger from "@/backend/logger"
 import { formatHRTime, formatPercentage, formatUnit } from "@/main/formats"
+import { nextLogger } from "@/main/nextLogger"
 
 /**
  * The type of the benchmark function result.
@@ -20,6 +20,31 @@ export type BenchmarkResults = {
 /**
  * A class that provides a simple way to benchmark functions.
  */
+/**
+ * The logger the benchmark results are printed with, the level of a line telling how fast the function was.
+ */
+export type BenchLogger = {
+    /**
+     * Prints the fastest functions.
+     */
+    debug: (message: string) => void
+
+    /**
+     * Prints the fast functions and the headers.
+     */
+    info: (message: string) => void
+
+    /**
+     * Prints the functions of medium speed.
+     */
+    warn: (message: string) => void
+
+    /**
+     * Prints the slow and slowest functions.
+     */
+    error: (message: string) => void
+}
+
 export default class Bench {
     /**
      * The duration of the benchmark in milliseconds.
@@ -32,11 +57,18 @@ export default class Bench {
     results: BenchmarkResults = {}
 
     /**
+     * The logger the results are printed with.
+     */
+    logger: BenchLogger
+
+    /**
      * Creates a new benchmarking instance.
      * @param benchmarkDuration The duration of the benchmark in milliseconds (optional, defaults to 256ms).
+     * @param logger The logger the results are printed with (optional, defaults to `nextLogger`).
      */
-    constructor(benchmarkDuration = 256) {
+    constructor(benchmarkDuration = 256, logger: BenchLogger = nextLogger) {
         this.benchmarkDuration = benchmarkDuration
+        this.logger = logger
     }
 
     /**
@@ -102,8 +134,8 @@ export default class Bench {
     print = (category?: string, clear = true) => {
         const benchCategory = category || "RESULTS"
 
-        logger.info(`\n${benchCategory.toUpperCase()}:`)
-        logger.info("=".repeat(benchCategory.length + 1))
+        this.logger.info(`\n${benchCategory.toUpperCase()}:`)
+        this.logger.info("=".repeat(benchCategory.length + 1))
 
         // Measure the longest function name for padding
         let longestFnName = 0
@@ -130,11 +162,11 @@ export default class Bench {
             const log = `${formattedFnName}═> ${formattedAvgExecutionTime} | ${formattedOperationsPerSecond} | ${formattedPercentage}`
 
             const indicatorPadding = 10
-            if (percentage >= 90) logger.debug(log + "(fastest)".padStart(indicatorPadding, " "))
-            else if (percentage >= 60) logger.info(log + "(fast)".padStart(indicatorPadding, " "))
-            else if (percentage >= 30) logger.warn(log + "(medium)".padStart(indicatorPadding, " "))
-            else if (percentage >= 10) logger.error(log + "(slow)".padStart(indicatorPadding, " "))
-            else logger.error(log + "(slowest)".padStart(indicatorPadding, " "))
+            if (percentage >= 90) this.logger.debug(log + "(fastest)".padStart(indicatorPadding, " "))
+            else if (percentage >= 60) this.logger.info(log + "(fast)".padStart(indicatorPadding, " "))
+            else if (percentage >= 30) this.logger.warn(log + "(medium)".padStart(indicatorPadding, " "))
+            else if (percentage >= 10) this.logger.error(log + "(slow)".padStart(indicatorPadding, " "))
+            else this.logger.error(log + "(slowest)".padStart(indicatorPadding, " "))
         }
 
         // Clear the results object for the next benchmark

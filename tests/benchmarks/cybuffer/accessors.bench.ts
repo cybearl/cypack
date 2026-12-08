@@ -1,4 +1,5 @@
 import { Bench, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer accessors benchmarks.
@@ -10,7 +11,7 @@ export default function executeAccessorsBenchmark(benchmarkInputSize: number, be
     const buffer = CyBuffer.alloc(benchmarkInputSize)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => buffer[0], "proxy => [] operator (get)")
 

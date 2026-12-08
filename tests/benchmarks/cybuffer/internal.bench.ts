@@ -1,4 +1,5 @@
 import { Bench, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer internal benchmarks.
@@ -10,7 +11,7 @@ export default function executeInternalBenchmark(benchmarkInputSize: number, ben
     const buffer = CyBuffer.alloc(benchmarkInputSize)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => buffer.getPlatformEndianness(), "getPlatformEndianness")
     bench.benchmark(() => buffer.normalizeEndianness("BE"), "normalizeEndianness(BE)")

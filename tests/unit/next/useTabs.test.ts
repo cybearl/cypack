@@ -5,7 +5,7 @@ import useTabs, { type UseTabsOptions } from "@/next/client/useTabs"
 
 const mocks = vi.hoisted(() => ({ searchParams: new URLSearchParams() }))
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => mocks.searchParams }))
+vi.mock("next/navigation.js", () => ({ useSearchParams: () => mocks.searchParams }))
 
 /**
  * The tabs of the tests.

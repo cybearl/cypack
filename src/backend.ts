@@ -1,4 +1,4 @@
-import Bench, { type BenchmarkResult, type BenchmarkResults } from "@/backend/bench"
+import Bench, { type BenchLogger, type BenchmarkResult, type BenchmarkResults } from "@/backend/bench"
 import { generateCGASStatus } from "@/backend/cgas/status"
 import { type CryptoAes256GcmEncryptResult, crypto } from "@/backend/crypto"
 import CyBuffer, { type Bit, type Endianness, type StringEncoding } from "@/backend/cybuffer"
@@ -6,7 +6,6 @@ import { pathExists } from "@/backend/files"
 import { convertNodeHeadersToWebHeaders } from "@/backend/headers"
 import { getHostname } from "@/backend/host"
 import JsonStore, { type JsonStoreOptions, readJsonFile, writeJsonAtomic } from "@/backend/json"
-import serverLogger from "@/backend/logger"
 import {
     createFixedWindowLimiter,
     type FixedWindowLimiter,
@@ -17,6 +16,7 @@ import { extractBearerToken, safeCompare } from "@/backend/tokens"
 
 export type {
     // Bench
+    BenchLogger,
     BenchmarkResult,
     BenchmarkResults,
     // CyBuffer
@@ -55,7 +55,5 @@ export {
     pathExists,
     readJsonFile,
     safeCompare,
-    // Logger
-    serverLogger,
     writeJsonAtomic,
 }

@@ -1,4 +1,5 @@
 import { Bench, CyBuffer } from "@/backend"
+import serverLogger from "@/logger/serverLogger"
 
 /**
  * Runs the CyBuffer utility benchmarks.
@@ -10,7 +11,7 @@ export default function executeUtilityBenchmark(benchmarkInputSize: number, benc
     const buffer = CyBuffer.alloc(benchmarkInputSize)
 
     // Benchmark
-    const bench = new Bench(benchmarkDuration)
+    const bench = new Bench(benchmarkDuration, serverLogger)
 
     bench.benchmark(() => buffer.copy(0, benchmarkInputSize), "copy")
     bench.benchmark(() => buffer.subarray(0, benchmarkInputSize), "subarray")

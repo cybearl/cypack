@@ -1,4 +1,4 @@
-import { useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation.js"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 /**

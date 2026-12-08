@@ -1,4 +1,4 @@
-import { rmSync } from "node:fs"
+import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import copyfiles from "copyfiles"
 import { defineConfig, type Format, type Options } from "tsup"
 
@@ -46,6 +46,7 @@ export default defineConfig([
     nodeEntryConfig("src/drizzle.ts"),
     nodeEntryConfig("src/electron.ts"),
     nodeEntryConfig("src/electronPreload.ts"),
+    nodeEntryConfig("src/logger.ts"),
     nodeEntryConfig("src/mail.ts"),
     nodeEntryConfig("src/next.ts"),
     nodeEntryConfig("src/trpc.ts"),
@@ -98,8 +99,12 @@ export default defineConfig([
         async onSuccess() {
             console.info("\nIncluding miscellaneous files to dist:")
 
-            copyfiles(["./package.json", "./dist"], () => null)
-            console.info("> Copied package.json to dist")
+            // The native Rollup binaries are only optional dependencies so that CI installs work,
+            // the published package must not make every consumer install them
+            const packageJson = JSON.parse(readFileSync("./package.json", "utf-8"))
+            delete packageJson.optionalDependencies
+            writeFileSync("./dist/package.json", `${JSON.stringify(packageJson, null, 4)}\n`)
+            console.info("> Copied package.json to dist, without its optional dependencies")
 
             copyfiles(["./README.md", "./dist"], () => null)
             console.info("> Copied README.md to dist")
